@@ -8,7 +8,6 @@ namespace School.API.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
-    [Authorize]
     public class ReferenceController : ControllerBase
     {
         private readonly SchoolDbContext _context;

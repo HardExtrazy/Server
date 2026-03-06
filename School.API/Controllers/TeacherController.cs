@@ -34,8 +34,7 @@ namespace School.API.Controllers
                 // 2. Находим текущего пользователя и его роль
                 var currentUser = await _context.Users
                     .Include(u => u.Role)
-                    .FirstOrDefaultAsync(u => u.Id == currentUserId);
-             
+                    .FirstOrDefaultAsync(u => u.Id == currentUserId);             
 
                 // 3. Начинаем запрос для получения пользователей
                 var usersQuery = _context.Users
@@ -43,6 +42,7 @@ namespace School.API.Controllers
                     .Where(u => u.Role != null);
 
                 // 4. Применяем фильтр в зависимости от роли текущего пользователя
+                //Для директора фильтр не применяем
                 if (currentUser?.RoleId == 2) // Зам. дир. по осн. деят.
                 {
                     usersQuery = usersQuery.Where(u => u.RoleId == 5); // Только user с RoleId = 5
@@ -51,12 +51,11 @@ namespace School.API.Controllers
                 {
                     usersQuery = usersQuery.Where(u => u.RoleId == 4); // Только user с RoleId = 4
                 }
-                // Для Директора фильтр не применяем
 
                 // 5. Получаем пользователей
                 var users = await usersQuery.ToListAsync();
 
-                // 6. Получаем предметы для каждого учителя
+                // 6. Получаем учителей
                 var teacherDtos = new List<TeacherDto>();
 
                 foreach (var user in users)

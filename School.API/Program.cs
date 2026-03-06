@@ -16,6 +16,7 @@ builder.Services.AddControllers()
         options.JsonSerializerOptions.PropertyNamingPolicy = JsonNamingPolicy.CamelCase;
         options.JsonSerializerOptions.WriteIndented = true;
     });
+builder.Services.AddScoped<SubjectDistributionService>();
 
 // 2. Настраиваем Swagger
 builder.Services.AddEndpointsApiExplorer();
@@ -61,7 +62,7 @@ builder.Services.AddDbContext<SchoolDbContext>(options =>
 
 // 4. Настраиваем JWT аутентификацию
 var jwtSettings = builder.Configuration.GetSection("JwtSettings");
-var secretKey = jwtSettings["SecretKey"] ?? "default_secret_key_at_least_32_chars_long_12345";
+var secretKey = jwtSettings["SecretKey"];
 var keyBytes = Encoding.UTF8.GetBytes(secretKey);
 
 builder.Services.AddAuthentication(options =>

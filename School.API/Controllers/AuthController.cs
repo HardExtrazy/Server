@@ -88,6 +88,7 @@ namespace School.API.Controllers
         /// Проверка доступности логина
         /// </summary>
         [HttpGet("check-login/{login}")]
+        [AllowAnonymous]
         [ProducesResponseType(typeof(object), StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
         public async Task<IActionResult> CheckLogin(string login)
@@ -110,6 +111,7 @@ namespace School.API.Controllers
         /// Проверка доступности email
         /// </summary>
         [HttpGet("check-email/{email}")]
+        [AllowAnonymous]
         [ProducesResponseType(typeof(object), StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
         public async Task<IActionResult> CheckEmail(string email)

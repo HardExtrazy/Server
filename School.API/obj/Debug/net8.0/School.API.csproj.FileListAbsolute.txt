@@ -139,3 +139,4 @@ A:\Visual_Studio\School.API\School.API\obj\Debug\net8.0\refint\School.API.dll
 A:\Visual_Studio\School.API\School.API\obj\Debug\net8.0\School.API.pdb
 A:\Visual_Studio\School.API\School.API\obj\Debug\net8.0\School.API.genruntimeconfig.cache
 A:\Visual_Studio\School.API\School.API\obj\Debug\net8.0\ref\School.API.dll
+A:\Visual_Studio\School.API\School.API\obj\Debug\net8.0\School.API.sourcelink.json

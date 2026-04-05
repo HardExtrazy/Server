@@ -93,5 +93,62 @@ namespace School.API.Controllers
                 return StatusCode(500, new { message = "Ошибка сервера", error = ex.Message });
             }
         }
+
+        // School.API/Controllers/ClassController.cs
+        [HttpDelete("{fullClassName}")]
+        public async Task<IActionResult> DeleteClass(string fullClassName)
+        {
+            try
+            {
+                // Получаем ID текущего пользователя из токена
+                var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+                if (string.IsNullOrEmpty(userIdClaim) || !int.TryParse(userIdClaim, out int currentUserId))
+                {
+                    return Unauthorized(new { message = "Не удалось определить пользователя" });
+                }
+
+                // Разбираем полное название класса (например "5А" -> number=5, letter="А")
+                if (string.IsNullOrEmpty(fullClassName) || fullClassName.Length < 2)
+                {
+                    return BadRequest(new { message = "Некорректное название класса" });
+                }
+
+                // Первый символ(ы) - цифры, последний - буква
+                string numberPart = "";
+                string letterPart = fullClassName[fullClassName.Length - 1].ToString(); // Преобразуем char в string
+
+                for (int i = 0; i < fullClassName.Length - 1; i++)
+                {
+                    if (char.IsDigit(fullClassName[i]))
+                    {
+                        numberPart += fullClassName[i];
+                    }
+                }
+
+                if (!int.TryParse(numberPart, out int classNumber))
+                {
+                    return BadRequest(new { message = "Некорректный номер класса" });
+                }
+
+                // Находим класс по номеру и букве
+                var classToDelete = await _context.Classes
+                    .FirstOrDefaultAsync(c => c.Number == classNumber && c.Letter.ToString() == letterPart); // Преобразуем char в string для сравнения
+
+                if (classToDelete == null)
+                {
+                    return NotFound(new { message = $"Класс {fullClassName} не найден" });
+                }
+
+                // Триггер в БД сам каскадно удалит все связанные записи
+                _context.Classes.Remove(classToDelete);
+                await _context.SaveChangesAsync();
+
+                return Ok(new { message = "Класс успешно удален" });
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new { message = "Ошибка сервера", error = ex.Message });
+            }
+        }
     }
 }

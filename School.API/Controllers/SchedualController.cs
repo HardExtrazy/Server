@@ -1,5 +1,4 @@
-﻿using Microsoft.AspNetCore.Http;
-using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Mvc;
 using School.API.Data;
 using Microsoft.EntityFrameworkCore;
 
@@ -33,5 +32,3 @@ namespace School.API.Controllers
         }
     }
 }
-
-   

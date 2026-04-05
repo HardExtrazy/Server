@@ -1,7 +1,6 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using School.API.Models.DTOs;
 using School.API.Services;
-using System.Threading.Tasks;
 
 namespace School.API.Controllers
 {

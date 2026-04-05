@@ -77,7 +77,6 @@ namespace School.API.Controllers
 
             return Ok(distinctLoads);
         }
-
         [HttpPost("save-studyloads")]
         public async Task<IActionResult> SaveStudyLoads([FromBody] List<StudyLoadSaveDto> loads)
         {
@@ -85,22 +84,29 @@ namespace School.API.Controllers
 
             try
             {
-                // Получаем все классы
+                // ========== ШАГ 1: Очищаем таблицу Lesson (старое расписание) ==========
+                var allLessons = await _context.Lesson.ToListAsync();
+                if (allLessons.Any())
+                {
+                    _context.Lesson.RemoveRange(allLessons);
+                }
+
+                // ========== ШАГ 2: Очищаем таблицу StudyLoads (старые нагрузки) ==========
+                var allStudyLoads = await _context.StudyLoads.ToListAsync();
+                if (allStudyLoads.Any())
+                {
+                    _context.StudyLoads.RemoveRange(allStudyLoads);
+                }
+
+                await _context.SaveChangesAsync();
+
+                // ========== ШАГ 3: Создаем новые StudyLoads ==========
                 var allClasses = await _context.Classes.ToListAsync();
 
-                // Для каждой сохраняемой позиции
                 foreach (var load in loads)
                 {
                     // Находим все классы этой параллели (1а, 1б, 1в...)
                     var classesInParallel = allClasses.Where(c => c.Number == load.ClassNumber).ToList();
-
-                    // Удаляем старые записи для этого предмета и всех классов параллели
-                    var oldLoads = await _context.StudyLoads
-                        .Where(sl => sl.SubjectId == load.SubjectId
-                                  && classesInParallel.Select(c => c.Id).Contains(sl.ClassId))
-                        .ToListAsync();
-
-                    _context.StudyLoads.RemoveRange(oldLoads);
 
                     // Создаем новые записи для КАЖДОГО класса в параллели
                     foreach (var classEntity in classesInParallel)
@@ -117,7 +123,13 @@ namespace School.API.Controllers
                 await _context.SaveChangesAsync();
                 await transaction.CommitAsync();
 
-                return Ok(new { message = "Данные успешно сохранены" });
+                return Ok(new
+                {
+                    message = "Данные успешно сохранены",
+                    lessonsCleared = allLessons.Count,
+                    studyLoadsCleared = allStudyLoads.Count,
+                    studyLoadsCreated = loads.Sum(l => allClasses.Count(c => c.Number == l.ClassNumber))
+                });
             }
             catch (Exception ex)
             {

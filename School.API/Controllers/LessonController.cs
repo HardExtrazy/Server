@@ -3,9 +3,6 @@ using Microsoft.EntityFrameworkCore;
 using School.API.Data;
 using School.API.Models.DTOs;
 using School.API.Models.Entities;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
 
 namespace School.API.Controllers
 {

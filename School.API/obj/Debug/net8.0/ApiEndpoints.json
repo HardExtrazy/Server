@@ -168,8 +168,97 @@
   },
   {
     "ContainingType": "School.API.Controllers.ClassController",
+    "Method": "DeleteClass",
+    "RelativePath": "api/Class/{fullClassName}",
+    "HttpMethod": "DELETE",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "fullClassName",
+        "Type": "System.String",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": []
+  },
+  {
+    "ContainingType": "School.API.Controllers.ClassController",
     "Method": "GetClasses",
     "RelativePath": "api/Class/classes",
+    "HttpMethod": "GET",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [],
+    "ReturnTypes": []
+  },
+  {
+    "ContainingType": "School.API.Controllers.ClassesController",
+    "Method": "CreateClass",
+    "RelativePath": "api/Classes",
+    "HttpMethod": "POST",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "classDto",
+        "Type": "School.API.Models.DTOs.ClassCreateDto",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": []
+  },
+  {
+    "ContainingType": "School.API.Controllers.ClassesController",
+    "Method": "GetAvailableMentors",
+    "RelativePath": "api/Classes/available-mentors",
+    "HttpMethod": "GET",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "classNumber",
+        "Type": "System.Int32",
+        "IsRequired": false
+      }
+    ],
+    "ReturnTypes": []
+  },
+  {
+    "ContainingType": "School.API.Controllers.ClassesController",
+    "Method": "CheckClassUnique",
+    "RelativePath": "api/Classes/check-unique",
+    "HttpMethod": "GET",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "number",
+        "Type": "System.Int32",
+        "IsRequired": false
+      },
+      {
+        "Name": "letter",
+        "Type": "System.String",
+        "IsRequired": false
+      }
+    ],
+    "ReturnTypes": []
+  },
+  {
+    "ContainingType": "School.API.Controllers.ClassesController",
+    "Method": "GetClassLetters",
+    "RelativePath": "api/Classes/letters",
+    "HttpMethod": "GET",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [],
+    "ReturnTypes": []
+  },
+  {
+    "ContainingType": "School.API.Controllers.ClassesController",
+    "Method": "GetClassNumbers",
+    "RelativePath": "api/Classes/numbers",
     "HttpMethod": "GET",
     "IsController": true,
     "Order": 0,
@@ -386,8 +475,70 @@
   },
   {
     "ContainingType": "School.API.Controllers.TeacherController",
+    "Method": "DeleteTeacher",
+    "RelativePath": "api/Teacher/{id}",
+    "HttpMethod": "DELETE",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "id",
+        "Type": "System.Int32",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": []
+  },
+  {
+    "ContainingType": "School.API.Controllers.TeacherController",
     "Method": "GetTeachers",
     "RelativePath": "api/Teacher/teachers",
+    "HttpMethod": "GET",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [],
+    "ReturnTypes": []
+  },
+  {
+    "ContainingType": "School.API.Controllers.TeachersController",
+    "Method": "CreateTeacher",
+    "RelativePath": "api/Teachers",
+    "HttpMethod": "POST",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "teacherDto",
+        "Type": "School.API.Models.DTOs.TeacherCreateDto",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": []
+  },
+  {
+    "ContainingType": "School.API.Controllers.TeachersController",
+    "Method": "GetEducations",
+    "RelativePath": "api/Teachers/education",
+    "HttpMethod": "GET",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [],
+    "ReturnTypes": []
+  },
+  {
+    "ContainingType": "School.API.Controllers.TeachersController",
+    "Method": "GetTeacherRoles",
+    "RelativePath": "api/Teachers/roles",
+    "HttpMethod": "GET",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [],
+    "ReturnTypes": []
+  },
+  {
+    "ContainingType": "School.API.Controllers.TeachersController",
+    "Method": "GetAllSubjects",
+    "RelativePath": "api/Teachers/subjects",
     "HttpMethod": "GET",
     "IsController": true,
     "Order": 0,

@@ -48,54 +48,47 @@ namespace School.API.Services
         {
             var result = new SubjectDistributionDto();
 
+            //Очищаем таблицу Lesson
+            var allLessons = await _context.Lesson.ToListAsync();
+            if (allLessons.Any())
+            {
+                _context.Lesson.RemoveRange(allLessons);
+                await _context.SaveChangesAsync();
+            }
+
             // 1. Получаем всех учителей
             var teachers = await GetTeachers();
 
-            // 2. Получаем текущие уроки для подсчёта нагрузки
-            var existingLessons = await _context.Lesson
-                .Include(l => l.Class)
-                .Include(l => l.UserSubject).ThenInclude(us => us.Subject)
-                .ToListAsync();
-
-            foreach (var teacher in teachers)
-            {
-                teacher.CurrentLoad = existingLessons.Count(l => l.UserId == teacher.Id);
-            }
-
-            // 3. Получаем нагрузку из StudyLoads
+            // 2. Получаем нагрузку из StudyLoads
             var subjectLoads = await GetSubjectLoads();
 
-            // 4. Удаляем старые уроки
-            await RemoveOldLessons(subjectLoads);
-
-            // 5. Отделяем ОБЖ
+            // 3. Отделяем ОБЖ
             var obzhLoads = subjectLoads.Where(s => s.SubjectName == "ОБЖ").ToList();
             var otherLoads = subjectLoads.Where(s => s.SubjectName != "ОБЖ").ToList();
 
-            // 6. Группируем связанные предметы
+            // 4. Группируем связанные предметы
             var groupedSubjects = GroupRelatedSubjects(otherLoads);
 
-            // 7. Сортируем группы по часам (от меньшего к большему)
+            // 5. Сортируем группы по часам
             var sortedGroups = groupedSubjects.OrderBy(g => g.Value.Sum(s => s.TotalHours)).ToList();
 
-            // 8. Распределяем все группы кроме ОБЖ
+            // 6. Распределяем все группы кроме ОБЖ
             foreach (var group in sortedGroups)
             {
                 await DistributeSubjectGroup(group.Key, group.Value, teachers, result);
             }
 
-            // 9. Распределяем ОБЖ
+            // 7. Распределяем ОБЖ
             if (obzhLoads.Any())
             {
                 await DistributeOBZH(obzhLoads, teachers, result);
             }
 
-            // 10. Сохраняем
+            // 8. Сохраняем уроки
             await SaveLessons(result.AssignedLessons, teachers);
 
             result.Success = true;
             result.Message = "Распределение выполнено";
-            FillTeacherLoads(teachers, result, existingLessons);
 
             return result;
         }
@@ -165,33 +158,6 @@ namespace School.API.Services
                 })
                 .Where(sl => sl.Classes.Any())
                 .ToList();
-        }
-
-        private async Task RemoveOldLessons(List<SubjectLoadInfo> newLoads)
-        {
-            var subjectIds = newLoads.Select(s => s.SubjectId).ToHashSet();
-            var allClasses = await _context.Classes.ToListAsync();
-
-            var primaryClassIds = allClasses.Where(c => c.Number <= 4).Select(c => c.Id).ToHashSet();
-            var secondaryClassIds = allClasses.Where(c => c.Number >= 5).Select(c => c.Id).ToHashSet();
-
-            var specialSubjects = (await _context.Subjects
-            .Where(s => _subjectTeacherAllGrades.Contains(s.Name))
-            .Select(s => s.Id)
-            .ToListAsync())
-            .ToHashSet();
-
-            var lessonsToRemove = await _context.Lesson
-                .Where(l =>
-                    (secondaryClassIds.Contains(l.ClassId) && subjectIds.Contains(l.SubjectId)) ||
-                    (primaryClassIds.Contains(l.ClassId) && specialSubjects.Contains(l.SubjectId) && subjectIds.Contains(l.SubjectId))
-                ).ToListAsync();
-
-            if (lessonsToRemove.Any())
-            {
-                _context.Lesson.RemoveRange(lessonsToRemove);
-                await _context.SaveChangesAsync();
-            }
         }
 
         private Dictionary<string, List<SubjectLoadInfo>> GroupRelatedSubjects(List<SubjectLoadInfo> subjects)
@@ -361,7 +327,7 @@ namespace School.API.Services
 
             var selected = new List<TeacherInfo>();
 
-            // Сначала основных, потом дополнительных
+            // Сначала основные учителя, потом дополнительные
             selected.AddRange(candidates.Where(t =>
                 subjectIds.All(sid => t.Subjects.Any(s => s.SubjectId == sid && s.IsPrimary))).Take(2));
 
@@ -473,40 +439,6 @@ namespace School.API.Services
             return await _context.Classes
                 .FirstOrDefaultAsync(c => c.Number == number &&
                     c.Letter == (letter.Length > 0 ? letter[0] : ' '));
-        }
-
-        private void FillTeacherLoads(List<TeacherInfo> teachers, SubjectDistributionDto result, List<Lesson> existingLessons)
-        {
-            foreach (var t in teachers)
-            {
-                var teacherSubjects = existingLessons
-                    .Where(l => l.UserId == t.Id)
-                    .Select(l => l.UserSubject?.Subject?.Name)
-                    .Where(n => n != null)
-                    .Distinct()
-                    .ToList();
-
-                var assignedSubjects = result.AssignedLessons
-                    .Where(l => l.TeacherName == t.FullName)
-                    .Select(l => l.SubjectName)
-                    .Distinct()
-                    .ToList();
-
-                result.TeacherLoads.Add(new TeacherLoadResultDto
-                {
-                    TeacherId = t.Id,
-                    TeacherName = t.FullName,
-                    IsClassTeacher = t.IsClassTeacher,
-                    CurrentLoad = t.CurrentLoad,
-                    MaxLoad = t.MaxLoad,
-                    Subjects = teacherSubjects.Concat(assignedSubjects).Distinct()
-                        .Select(name => new SubjectInfoDto
-                        {
-                            SubjectName = name,
-                            IsPrimary = t.Subjects.FirstOrDefault(s => s.SubjectName == name)?.IsPrimary ?? false
-                        }).ToList()
-                });
-            }
         }
 
         #region Вспомогательные классы

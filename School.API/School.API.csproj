@@ -21,8 +21,6 @@
 
   <ItemGroup>
     <Folder Include="Models\ViewModels\" />
-    <Folder Include="Helpers\" />
-    <Folder Include="Middleware\" />
   </ItemGroup>
 
 </Project>
